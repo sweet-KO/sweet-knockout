@@ -6,36 +6,53 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Sweet Knockout">
+<meta name="theme-color" content="#0b0b0f">
 <title>Sweet Knockout</title>
 <style>
-:root{--red:#d62828;--gray:#3a3a40;--cream:#f7f1e3;--gold:#f4b942;--green:#2a9d5c}
+:root{--bg:#0b0b0f;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.10);--red:#ff3b3b;--red2:#c4161c;--gold:#ffc83d;--green:#2ecc71;--text:#f4f1ea;--dim:rgba(244,241,234,.6)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;font-family:-apple-system,Helvetica,Arial,sans-serif;background:var(--gray);color:var(--cream);padding:env(safe-area-inset-top) 16px 40px}
-h1{text-align:center;margin:18px 0 4px;letter-spacing:2px;text-transform:uppercase}
-.sub{text-align:center;opacity:.7;margin-bottom:16px}
-.card{background:#2b2b30;border-radius:16px;padding:16px;margin:12px 0}
-.btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:18px;font-weight:700;color:#fff;background:var(--red);margin:8px 0}
-.btn.alt{background:#55555d}
-.btn.good{background:var(--green)}
-input,select{width:100%;padding:14px;border-radius:12px;border:0;font-size:18px;margin:6px 0}
-.big{font-size:44px;font-weight:800;text-align:center;color:var(--gold)}
-.row{display:flex;gap:10px}.row>div{flex:1;text-align:center}
-.lbl{font-size:12px;opacity:.7;text-transform:uppercase}
-.hidden{display:none}
-.stage{position:relative;height:150px;overflow:hidden;text-align:center;font-size:64px}
-.boxer{position:absolute;left:8%;bottom:6px;transition:transform .15s}
-.treat{position:absolute;right:14%;bottom:10px}
-.treat.fly{animation:fly .7s forwards}
-@keyframes fly{to{transform:translate(260px,-180px) rotate(720deg);opacity:0}}
-.punch{transform:translateX(70px)}
-.lb{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #444}
+html,body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#2a0d10 0%,var(--bg) 60%) fixed;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display',Helvetica,Arial,sans-serif;min-height:100%}
+body{padding:max(env(safe-area-inset-top),14px) 18px calc(env(safe-area-inset-bottom) + 40px);max-width:520px;margin:0 auto;overflow-x:hidden}
+h1{margin:14px 0 2px;text-align:center;font-size:30px;font-weight:900;letter-spacing:3px;text-transform:uppercase;background:linear-gradient(90deg,var(--gold),var(--red));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{text-align:center;color:var(--dim);font-size:14px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;margin:14px 0;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.btn{display:block;width:100%;border:0;border-radius:18px;padding:17px;font-size:17px;font-weight:800;letter-spacing:.3px;color:#fff;margin:10px 0;transition:transform .08s ease,filter .2s}
+.btn:active{transform:scale(.97);filter:brightness(1.15)}
+.btn.hit{background:linear-gradient(135deg,var(--red),var(--red2));box-shadow:0 8px 24px rgba(255,59,59,.35)}
+.btn.good{background:linear-gradient(135deg,#34d67f,#1b9b54);box-shadow:0 8px 24px rgba(46,204,113,.25)}
+.btn.ghost{background:var(--card);border:1px solid var(--line);color:var(--text);font-weight:600}
+input,select{width:100%;padding:15px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--text);font-size:17px;margin:6px 0;outline:none}
+select option{color:#000}
+.lbl{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--dim)}
+.ringwrap{display:flex;justify-content:center;position:relative;margin:4px 0 8px}
+.ringwrap svg{width:190px;height:190px;transform:rotate(-90deg)}
+.ringtxt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ringtxt b{font-size:46px;color:var(--gold);line-height:1}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.stats b{display:block;font-size:26px;font-weight:800}
+.stage{position:relative;height:150px;overflow:visible;border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,59,59,.10));border:1px solid var(--line);margin:14px 0;perspective:600px}
+.floor{position:absolute;left:0;right:0;bottom:0;height:26px;border-radius:0 0 22px 22px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 18px,rgba(255,255,255,.02) 18px 36px)}
+.boxer{position:absolute;left:8%;bottom:16px;font-size:68px;display:inline-block;transform:scaleX(-1);transition:transform .14s cubic-bezier(.2,.9,.3,1.4)}
+.boxer.punch{transform:scaleX(-1) translateX(-150px) scale(1.12)}
+.treat{position:absolute;right:16%;bottom:20px;font-size:58px}
+.treat.fly{animation:fly .9s cubic-bezier(.15,.7,.2,1) forwards;z-index:50}
+@keyframes fly{0%{transform:translate3d(0,0,0) scale(1) rotateX(0) rotateY(0);opacity:1}25%{transform:translate3d(20px,-30px,80px) scale(1.6) rotateX(120deg) rotateY(160deg);opacity:1}100%{transform:translate3d(0,-60px,900px) scale(7) rotateX(720deg) rotateY(900deg);opacity:0}}
+.pow{position:absolute;right:22%;top:10px;font-size:40px;font-weight:900;color:var(--gold);text-shadow:0 0 18px var(--red);opacity:0;z-index:60}
+.pow.show{animation:pow .7s ease-out}
+@keyframes pow{0%{opacity:0;transform:scale(.4)}30%{opacity:1;transform:scale(1.5)}100%{opacity:0;transform:scale(1) translateY(-16px)}}
+.shake{animation:shake .35s ease-in-out}
+@keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-8px,4px)}40%{transform:translate(8px,-5px)}60%{transform:translate(-6px,3px)}80%{transform:translate(5px,-2px)}}
+.lb{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.lb:last-child{border:0}
+.medal{width:28px;display:inline-block}
+.msg{text-align:center;color:var(--gold);font-weight:700;min-height:22px;margin:4px 0}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getDatabase, ref, set, get, onValue, push, update } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+import { getDatabase, ref, set, get, onValue } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCR-64z3uCrDP8mbMryvlVuIcmemwzeKMQ",
@@ -48,53 +65,86 @@ const firebaseConfig = {
 };
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
-// PART 2 CONTINUES BELOW THIS LINE
 
 const $ = (s) => document.querySelector(s);
 const root = $('#app');
-const TSP = { donut: 6, cookie: 3, candy: 2, cake: 8, soda: 10 };
+const GOAL = 30;
+const TSP_PER_PUNCH = 5;
 const PACES = {
   none: 'No sweets at all for the month',
   daily: 'One treat a day, skip the rest',
   weekly: 'One cheat day a week, sugar free the other six'
 };
+const QUOTES = [
+  'Stick and move, champ.',
+  'Donut never saw it coming.',
+  'Cookie down. Keep going.',
+  'Go the distance.',
+  'Every punch counts.'
+];
 
 let me = localStorage.getItem('sk_name') || '';
 let group = localStorage.getItem('sk_group') || '';
 let data = null;
+let unsub = null;
 
-const today = () => new Date().toISOString().slice(0, 10);
-const key = () => (group ? 'groups/' + group + '/' : 'solo/') + me.toLowerCase().replace(/[^a-z0-9]/g, '_');
+const today = () => {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+};
+const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '_');
+const path = () => (group ? 'groups/' + group + '/' : 'solo/') + slug(me);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 async function load() {
-  const snap = await get(ref(db, key()));
-  data = snap.val() || { name: me, start: today(), pace: 'none', streak: 0, best: 0, days: 0, slips: 0, tsp: 0, swats: 0, lastDay: '', log: {} };
+  const snap = await get(ref(db, path()));
+  data = snap.val() || { name: me, start: today(), pace: 'none', streak: 0, best: 0, days: 0, slips: 0, tsp: 0, swats: 0, lastDay: '' };
+  data.name = me;
   await save();
 }
-async function save() { await set(ref(db, key()), data); }
+async function save() { await set(ref(db, path()), data); }
 
-function render() {
+function dayNumber() {
+  const a = new Date(data.start + 'T00:00:00');
+  const b = new Date(today() + 'T00:00:00');
+  return Math.min(GOAL, Math.floor((b - a) / 86400000) + 1);
+}
+
+function ring(done) {
+  const r = 80, c = 2 * Math.PI * r;
+  const off = c * (1 - Math.min(done, GOAL) / GOAL);
+  return `<svg viewBox="0 0 190 190"><circle cx="95" cy="95" r="${r}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="14"/><circle cx="95" cy="95" r="${r}" fill="none" stroke="url(#g)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}"/><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc83d"/><stop offset="1" stop-color="#ff3b3b"/></linearGradient></defs></svg>`;
+}
+
+function render(msg) {
   if (!me) return askName();
-  const dayNum = Math.min(28, Math.floor((new Date(today()) - new Date(data.start)) / 86400000) + 1);
+  const dn = dayNumber();
   root.innerHTML = `
   <h1>Sweet Knockout</h1>
-  <div class="sub">Hey ${me}. Round ${dayNum} of 28</div>
-  <div class="card stage"><span class="boxer" id="boxer">&#129354;</span><span class="treat" id="treat">&#127849;</span></div>
-  <div class="card"><div class="row">
-    <div><div class="big">${data.streak}</div><div class="lbl">Streak</div></div>
-    <div><div class="big">${data.tsp}</div><div class="lbl">Tsp sugar dodged</div></div>
-  </div><div class="row">
-    <div><div class="big" style="font-size:28px">${data.swats}</div><div class="lbl">Punches</div></div>
-    <div><div class="big" style="font-size:28px">${data.slips}</div><div class="lbl">Slips</div></div>
-  </div></div>
-  <button class="btn" id="punch">Punch a craving</button>
+  <div class="sub">${esc(me)} &middot; Round ${dn} of ${GOAL}</div>
+  <div class="stage"><div class="floor"></div><span class="boxer" id="boxer">&#129354;</span><span class="treat" id="treat">&#127849;</span><span class="pow" id="pow">POW!</span></div>
+  <div class="msg" id="msg">${msg || ''}</div>
+  <div class="card">
+    <div class="ringwrap">${ring(data.days)}<div class="ringtxt"><b>${data.days}</b><span class="lbl">of ${GOAL} days</span></div></div>
+    <div class="stats">
+      <div><b>${data.streak}</b><span class="lbl">Streak</span></div>
+      <div><b>${data.tsp}</b><span class="lbl">Tsp dodged</span></div>
+      <div><b>${data.swats}</b><span class="lbl">Punches</span></div>
+    </div>
+    <div class="stats" style="margin-top:12px">
+      <div><b>${data.best}</b><span class="lbl">Best streak</span></div>
+      <div><b>${data.slips}</b><span class="lbl">Slips</span></div>
+      <div><b>${Math.max(0, GOAL - data.days)}</b><span class="lbl">Days left</span></div>
+    </div>
+  </div>
+  <button class="btn hit" id="punch">Punch a craving</button>
   <button class="btn good" id="checkin">Sweet free today</button>
-  <button class="btn alt" id="slip">I slipped, no judgment</button>
-  <div class="card"><div class="lbl">Your pace (change once a week)</div>
-    <select id="pace">${Object.keys(PACES).map(k => `<option value="${k}" ${data.pace === k ? 'selected' : ''}>${PACES[k]}</option>`).join('')}</select></div>
-  <div class="card"><div class="lbl">Group ${group ? '(' + group + ')' : ''}</div>
-    <input id="gcode" placeholder="Enter or make a group code" value="${group}">
-    <button class="btn alt" id="join">Join or start group</button>
+  <button class="btn ghost" id="slip">I slipped, no judgment</button>
+  <div class="card"><div class="lbl">Your pace</div>
+    <select id="pace">${Object.keys(PACES).map((k) => `<option value="${k}" ${data.pace === k ? 'selected' : ''}>${PACES[k]}</option>`).join('')}</select></div>
+  <div class="card"><div class="lbl">Group ${group ? '&middot; ' + esc(group) : ''}</div>
+    <input id="gcode" placeholder="Group code, like smithfamily" value="${esc(group)}" autocapitalize="none">
+    <button class="btn ghost" id="join">${group ? 'Switch group' : 'Join or start a group'}</button>
     <div id="board"></div></div>`;
   wire();
   if (group) showBoard();
@@ -102,7 +152,7 @@ function render() {
 
 function askName() {
   root.innerHTML = `<h1>Sweet Knockout</h1><div class="sub">What's your name, champ?</div>
-  <div class="card"><input id="nm" placeholder="Your name"><button class="btn" id="go">Step in the ring</button></div>`;
+  <div class="card"><input id="nm" placeholder="Your name"><button class="btn hit" id="go">Step in the ring</button></div>`;
   $('#go').onclick = async () => {
     const v = $('#nm').value.trim();
     if (!v) return;
@@ -114,54 +164,56 @@ function askName() {
 function wire() {
   $('#punch').onclick = async () => {
     $('#boxer').classList.add('punch');
-    $('#treat').classList.add('fly');
     setTimeout(() => {
-      $('#boxer').classList.remove('punch');
-      $('#treat').classList.remove('fly');
-    }, 800);
+      $('#treat').classList.add('fly');
+      $('#pow').classList.add('show');
+      document.body.classList.add('shake');
+      setTimeout(() => document.body.classList.remove('shake'), 400);
+      if (navigator.vibrate) navigator.vibrate(40);
+    }, 120);
     data.swats += 1;
-    data.tsp += TSP.donut;
+    data.tsp += TSP_PER_PUNCH;
     await save();
-    setTimeout(render, 850);
+    setTimeout(() => render(QUOTES[Math.floor(Math.random() * QUOTES.length)]), 1000);
   };
   $('#checkin').onclick = async () => {
-    if (data.lastDay === today()) { alert('Already checked in today. Nice work.'); return; }
+    if (data.lastDay === today()) { render('Already checked in today. Rest up.'); return; }
     data.lastDay = today();
     data.days += 1;
     data.streak += 1;
     if (data.streak > data.best) data.best = data.streak;
-    await save(); render();
+    await save();
+    render(data.days >= GOAL ? 'THIRTY DAYS. YOU WENT THE DISTANCE!' : 'Round won. See you tomorrow.');
   };
   $('#slip').onclick = async () => {
     if (!confirm('Log a slip? Your streak restarts, but your progress stays.')) return;
     data.slips += 1;
     data.streak = 0;
     data.lastDay = '';
-    await save(); render();
-  };
-  $('#pace').onchange = async (e) => {
-    data.pace = e.target.value;
     await save();
+    render('Slip logged. No judgment. Back in the ring.');
   };
+  $('#pace').onchange = async (e) => { data.pace = e.target.value; await save(); };
   $('#join').onclick = async () => {
     const code = $('#gcode').value.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
     if (!code) return;
-    const old = key();
     group = code;
     localStorage.setItem('sk_group', group);
-    await set(ref(db, key()), data);
-    render();
+    await load();
+    render('Joined group ' + code);
   };
 }
 
 function showBoard() {
-  onValue(ref(db, 'groups/' + group), (snap) => {
+  if (unsub) unsub();
+  unsub = onValue(ref(db, 'groups/' + group), (snap) => {
     const v = snap.val() || {};
     const rows = Object.values(v).sort((a, b) => b.streak - a.streak);
     const el = $('#board');
     if (!el) return;
-    el.innerHTML = '<div class="lbl" style="margin-top:10px">Leaderboard by streak</div>' +
-      rows.map((r, i) => `<div class="lb"><span>${i + 1}. ${r.name}</span><span>${r.streak} days</span></div>`).join('');
+    const medals = ['&#129351;', '&#129352;', '&#129353;'];
+    el.innerHTML = '<div class="lbl" style="margin:12px 0 4px">Leaderboard by streak</div>' +
+      rows.map((r, i) => `<div class="lb"><span><span class="medal">${medals[i] || (i + 1)}</span>${esc(r.name)}</span><b>${r.streak} days</b></div>`).join('');
   });
 }
 
