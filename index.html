@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sweet Knockout">
+<title>Sweet Knockout</title>
+<style>
+:root{--red:#d62828;--gray:#3a3a40;--cream:#f7f1e3;--gold:#f4b942;--green:#2a9d5c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,Helvetica,Arial,sans-serif;background:var(--gray);color:var(--cream);padding:env(safe-area-inset-top) 16px 40px}
+h1{text-align:center;margin:18px 0 4px;letter-spacing:2px;text-transform:uppercase}
+.sub{text-align:center;opacity:.7;margin-bottom:16px}
+.card{background:#2b2b30;border-radius:16px;padding:16px;margin:12px 0}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:16px;font-size:18px;font-weight:700;color:#fff;background:var(--red);margin:8px 0}
+.btn.alt{background:#55555d}
+.btn.good{background:var(--green)}
+input,select{width:100%;padding:14px;border-radius:12px;border:0;font-size:18px;margin:6px 0}
+.big{font-size:44px;font-weight:800;text-align:center;color:var(--gold)}
+.row{display:flex;gap:10px}.row>div{flex:1;text-align:center}
+.lbl{font-size:12px;opacity:.7;text-transform:uppercase}
+.hidden{display:none}
+.stage{position:relative;height:150px;overflow:hidden;text-align:center;font-size:64px}
+.boxer{position:absolute;left:8%;bottom:6px;transition:transform .15s}
+.treat{position:absolute;right:14%;bottom:10px}
+.treat.fly{animation:fly .7s forwards}
+@keyframes fly{to{transform:translate(260px,-180px) rotate(720deg);opacity:0}}
+.punch{transform:translateX(70px)}
+.lb{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #444}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, get, onValue, push, update } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCR-64z3uCrDP8mbMryvlVuIcmemwzeKMQ",
+  authDomain: "sweet-knockout.firebaseapp.com",
+  databaseURL: "https://sweet-knockout-default-rtdb.firebaseio.com",
+  projectId: "sweet-knockout",
+  storageBucket: "sweet-knockout.firebasestorage.app",
+  messagingSenderId: "305468978301",
+  appId: "1:305468978301:web:72b5e3dfa78833d049ed14"
+};
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+// PART 2 CONTINUES BELOW THIS LINE
+
+const $ = (s) => document.querySelector(s);
+const root = $('#app');
+const TSP = { donut: 6, cookie: 3, candy: 2, cake: 8, soda: 10 };
+const PACES = {
+  none: 'No sweets at all for the month',
+  daily: 'One treat a day, skip the rest',
+  weekly: 'One cheat day a week, sugar free the other six'
+};
+
+let me = localStorage.getItem('sk_name') || '';
+let group = localStorage.getItem('sk_group') || '';
+let data = null;
+
+const today = () => new Date().toISOString().slice(0, 10);
+const key = () => (group ? 'groups/' + group + '/' : 'solo/') + me.toLowerCase().replace(/[^a-z0-9]/g, '_');
+
+async function load() {
+  const snap = await get(ref(db, key()));
+  data = snap.val() || { name: me, start: today(), pace: 'none', streak: 0, best: 0, days: 0, slips: 0, tsp: 0, swats: 0, lastDay: '', log: {} };
+  await save();
+}
+async function save() { await set(ref(db, key()), data); }
+
+function render() {
+  if (!me) return askName();
+  const dayNum = Math.min(28, Math.floor((new Date(today()) - new Date(data.start)) / 86400000) + 1);
+  root.innerHTML = `
+  <h1>Sweet Knockout</h1>
+  <div class="sub">Hey ${me}. Round ${dayNum} of 28</div>
+  <div class="card stage"><span class="boxer" id="boxer">&#129354;</span><span class="treat" id="treat">&#127849;</span></div>
+  <div class="card"><div class="row">
+    <div><div class="big">${data.streak}</div><div class="lbl">Streak</div></div>
+    <div><div class="big">${data.tsp}</div><div class="lbl">Tsp sugar dodged</div></div>
+  </div><div class="row">
+    <div><div class="big" style="font-size:28px">${data.swats}</div><div class="lbl">Punches</div></div>
+    <div><div class="big" style="font-size:28px">${data.slips}</div><div class="lbl">Slips</div></div>
+  </div></div>
+  <button class="btn" id="punch">Punch a craving</button>
+  <button class="btn good" id="checkin">Sweet free today</button>
+  <button class="btn alt" id="slip">I slipped, no judgment</button>
+  <div class="card"><div class="lbl">Your pace (change once a week)</div>
+    <select id="pace">${Object.keys(PACES).map(k => `<option value="${k}" ${data.pace === k ? 'selected' : ''}>${PACES[k]}</option>`).join('')}</select></div>
+  <div class="card"><div class="lbl">Group ${group ? '(' + group + ')' : ''}</div>
+    <input id="gcode" placeholder="Enter or make a group code" value="${group}">
+    <button class="btn alt" id="join">Join or start group</button>
+    <div id="board"></div></div>`;
+  wire();
+  if (group) showBoard();
+}
+
+function askName() {
+  root.innerHTML = `<h1>Sweet Knockout</h1><div class="sub">What's your name, champ?</div>
+  <div class="card"><input id="nm" placeholder="Your name"><button class="btn" id="go">Step in the ring</button></div>`;
+  $('#go').onclick = async () => {
+    const v = $('#nm').value.trim();
+    if (!v) return;
+    me = v; localStorage.setItem('sk_name', me);
+    await load(); render();
+  };
+}
+
+function wire() {
+  $('#punch').onclick = async () => {
+    $('#boxer').classList.add('punch');
+    $('#treat').classList.add('fly');
+    setTimeout(() => {
+      $('#boxer').classList.remove('punch');
+      $('#treat').classList.remove('fly');
+    }, 800);
+    data.swats += 1;
+    data.tsp += TSP.donut;
+    await save();
+    setTimeout(render, 850);
+  };
+  $('#checkin').onclick = async () => {
+    if (data.lastDay === today()) { alert('Already checked in today. Nice work.'); return; }
+    data.lastDay = today();
+    data.days += 1;
+    data.streak += 1;
+    if (data.streak > data.best) data.best = data.streak;
+    await save(); render();
+  };
+  $('#slip').onclick = async () => {
+    if (!confirm('Log a slip? Your streak restarts, but your progress stays.')) return;
+    data.slips += 1;
+    data.streak = 0;
+    data.lastDay = '';
+    await save(); render();
+  };
+  $('#pace').onchange = async (e) => {
+    data.pace = e.target.value;
+    await save();
+  };
+  $('#join').onclick = async () => {
+    const code = $('#gcode').value.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (!code) return;
+    const old = key();
+    group = code;
+    localStorage.setItem('sk_group', group);
+    await set(ref(db, key()), data);
+    render();
+  };
+}
+
+function showBoard() {
+  onValue(ref(db, 'groups/' + group), (snap) => {
+    const v = snap.val() || {};
+    const rows = Object.values(v).sort((a, b) => b.streak - a.streak);
+    const el = $('#board');
+    if (!el) return;
+    el.innerHTML = '<div class="lbl" style="margin-top:10px">Leaderboard by streak</div>' +
+      rows.map((r, i) => `<div class="lb"><span>${i + 1}. ${r.name}</span><span>${r.streak} days</span></div>`).join('');
+  });
+}
+
+(async () => {
+  if (me) await load();
+  render();
+})();
+</script>
+</body>
+</html>
